@@ -1,0 +1,27 @@
+{
+  "schema_version": "mc-smart-recipe/1.0",
+  "target_device": "MC3.0",
+  "import_ready": false,
+  "recipe": {
+    "title": "Cucumber salad",
+    "description": "A cold side dish",
+    "language": "en-US",
+    "servings_amount": 2,
+    "servings_unit": "portions",
+    "prep_time_minutes": 5,
+    "ready_time_minutes": 5,
+    "ingredient_groups": [
+      {"name": "Salad", "ingredients": [{"name": "Cucumber", "amount": "200", "unit": "g"}]}
+    ],
+    "steps": [
+      {"title": "Slice and serve", "text": "Slice the cucumber by hand and divide between two plates."}
+    ]
+  },
+  "review": {
+    "preferences_applied": [],
+    "assumptions": [],
+    "nutrition_basis": "not_estimated",
+    "safety_notes": [],
+    "unresolved": []
+  }
+}

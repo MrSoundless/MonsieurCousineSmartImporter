@@ -1,0 +1,15 @@
+.venv/
+runtime/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+*.sqlite
+*.sqlite-*
+session.bin
+instance.lock
+port.txt
+cover-*.jpg
+dist/
+*.zip

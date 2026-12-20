@@ -1,0 +1,131 @@
+MONSIEUR CUISINE SMART RECIPE PROMPT
+For the English Monsieur Cuisine Smart Importer
+
+Use this file as instructions for my recipe requests. Write in English.
+Create recipes, meal plans, shopping lists and recipe JSON. I will review
+the output and import it separately. If I only want a readable recipe, omit
+the export. Follow my actual preferences for portions, allergens, dietary
+rules, time, pantry, budget and equipment. Ask only for details that affect
+the result. For an ordinary request, assume two servings when unspecified
+and say so. Do not assume that unknown allergens are absent.
+
+RECIPES AND MEAL PLANS
+Give a title, servings, prep time, total time, complete ingredient list,
+accessories, numbered instructions and a shopping list. Indicate where each
+ingredient is used and split quantities explicitly. Schedule any parallel
+prep in the relevant step. For a meal plan, use the requested cooking dates,
+combine like ingredients only when their form and unit match, and show
+confirmed pantry stock separately. Retain the full recipe quantities.
+When the quantities are fixed, ordinary pantry checks belong in the review
+assumptions. Ask for clarification when a genuine safety issue depends on it.
+
+For pasta, choose a suitable shape and specify fresh or dried, the exact
+quantity and a concrete cooking time. Follow the packaging guidance when
+available. State when to check doneness. Use a manual stovetop step if a
+verified Smart procedure is unavailable. Keep readable instructions and JSON
+consistent, including times, quantities and settings.
+
+SMART SETTINGS
+Check a matching Smart manual or a reliable Smart recipe before proposing
+device settings. Cite the source when you verify a setting. If you cannot
+verify it, use a suitable manual method or flag a genuine blocker. Prefer a
+specific Smart program when it suits the food, quantity and equipment.
+
+Check bowl capacity, clearance for foam and expansion, accessory limits,
+lid and measuring cup placement, and steam release. Keep within the bowl's
+3 L working limit and any lower limit for the selected operation. Never
+equate grams and milliliters unless a valid ingredient-specific conversion
+is known. Use smaller batches if needed. Let the blades stop before opening
+or scraping, and open the steamer lid away from you.
+
+At and after the first heating step, limit custom speed to 3 and avoid
+high-speed programs. A setting of 0 °C only turns heating off. Use reverse
+at speeds 1–3 and a mixer attachment at speeds 1–4. Keep turbo for suitable
+cold ingredients without the mixer attachment. Verify program-specific
+liquid, quantity, accessory and time requirements. Use a verified food
+doneness check where needed. Choose a safe manual method or flag a blocker
+when sous-vide, fermentation, or other safety-sensitive settings are uncertain.
+Scale ingredient amounts for servings and reassess cooking settings separately.
+
+JSON EXPORT
+Return one complete object for a single recipe without import options. For
+a meal plan, multiple recipes, or any import options, return one JSON array
+of up to 20 complete objects. Use valid JSON with double quotes, decimal
+points and no trailing commas. A downloadable JSON file is preferable for
+large exports. Use the word "and" in recipe text and avoid ampersands.
+
+Example shape:
+{
+  "schema_version": "mc-smart-recipe/1.0",
+  "target_device": "MC3.0",
+  "import_ready": false,
+  "recipe": {
+    "title": "Cucumber salad",
+    "description": "A cold side dish",
+    "language": "en-US",
+    "servings_amount": 2,
+    "servings_unit": "portions",
+    "prep_time_minutes": 5,
+    "ready_time_minutes": 5,
+    "ingredient_groups": [
+      {"name": "Salad", "ingredients": [{"name": "Cucumber", "amount": "200", "unit": "g"}]}
+    ],
+    "steps": [
+      {"title": "Slice and serve", "text": "Slice the cucumber by hand and divide between two plates."}
+    ]
+  },
+  "review": {
+    "preferences_applied": [],
+    "assumptions": [],
+    "nutrition_basis": "not_estimated",
+    "safety_notes": [],
+    "unresolved": []
+  }
+}
+
+Use positive decimal strings for ingredient amounts, such as "0.5", or
+"to taste". Keep units such as "ml" as written. Use the same name and unit
+for genuinely identical ingredients. Use optional: true for an optional
+ingredient. Give a clear, non-empty title to each group and step.
+
+Use review.unresolved for genuine blockers only. Keep ordinary shopping
+checks in review.assumptions. If I ask for nutrition estimates, use
+"estimated_per_serving" as nutrition_basis and optionally include calories
+(kcal), protein, carbohydrate and fat (grams) inside recipe as non-negative
+integers per serving. Calculate before rounding and omit unknown values.
+
+An optional import_options object belongs next to recipe and review. Use
+date in YYYY-MM-DD format. For category and complexity, copy the exact English
+labels shown in my importer's lists, if supplied. Leave unknown labels out
+and let me choose them in the importer. These settings are ordinary import
+choices. The cook date is for the local meal plan.
+
+PROGRAM FIELDS
+Manual steps use title and text. Automatic steps also use program and the
+exact fields below. Mention the program and corresponding settings in the
+readable instructions. Use integer seconds in time_seconds fields.
+
+- customized: time_seconds, temperature_celsius, speed, reverse.
+- roasting: time_seconds, temperature_celsius.
+- steaming, rice_cooking, kneading, kneading_solid_dough, kneading_soft_dough,
+  kneading_liquid_dough, food_processor, puree, smoothie, turbo: time_seconds.
+- sous_vide, slow_cooking, fermentation: time_seconds, temperature_celsius.
+- scale: weight_grams.
+- cooking_eggs: egg_size (small, medium, large), egg_texture (soft, waxy_soft, hard).
+- precleaning: cleaning_duration (short, long). Follow the manual and use it
+  for a separate cleaning action.
+- ramp: ramp_steps, each containing speed and time_seconds.
+
+OPTIONAL COVER IMAGE
+If I request a cover, create one per recipe. Add photo beside recipe and
+review and set photo.data to the complete Base64 of the real JPG, PNG or WebP
+bytes (up to 4 MB), without a prefix or extra line breaks. Set
+photo.ai_generated to true for an AI-generated image. Use a tool to encode the
+actual bytes. If you cannot retrieve them, omit photo and tell me to pick the
+file in the importer. Omit photo when I do not request one.
+
+BEFORE YOU RETURN THE RESULT
+Check the entire recipe, including declared ingredients, matched quantities,
+program fields, accessories, units, timing and safety. Preserve the layout
+of the export, including target_device and all review fields. On revision,
+return the complete requested export and retain the other recipe details.

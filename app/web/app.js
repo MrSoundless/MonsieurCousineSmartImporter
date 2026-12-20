@@ -113,7 +113,8 @@ const translations = {
     weekStatuses: {'In progress':'Bezig','Waiting':'Wachtend','Skipped':'Overgeslagen','Saved privately':'Privé opgeslagen','Incomplete':'Onvolledig','Failed':'Mislukt'}
   }
 };
-let uiLanguage = localStorage.getItem('mc-importer-language') || 'en';
+let uiLanguage = document.querySelector('meta[name="interface-language"]').content ||
+  localStorage.getItem('mc-importer-language') || 'en';
 function t(key, values={}) {
   const template = translations[uiLanguage]?.[key] ?? translations.en[key] ?? key;
   return String(template).replace(/\{(\w+)\}/g, (_, name) => values[name] ?? `{${name}}`);
@@ -157,6 +158,12 @@ function changed() {parsed=null; previewOptions=null; sourceAtPreview=''; $('rev
 $('json').addEventListener('input', changed);
 $('json-file').addEventListener('change', async e => {const f=e.target.files[0]; if(!f)return; if(f.size>117000000){showError('The JSON file with photos is too large.');return;} $('json').value=await f.text(); changed();});
 function option(select, label, value, selected=false) {const el=text('option',label);el.value=value;el.selected=selected;select.append(el);}
+function sortedOptions(items, label, difficulty = false) {
+  const rank = new Map([['easy',0],['simple',0],['eenvoudig',0],['medium',1],['average',1],['gemiddeld',1],['hard',2],['difficult',2],['moeilijk',2]]);
+  const order = value => rank.get(value.trim().toLowerCase()) ?? 3;
+  const collator = new Intl.Collator(uiLanguage, {numeric:true, sensitivity:'base'});
+  return [...items].sort((a,b) => (difficulty ? order(label(a)) - order(label(b)) : 0) || collator.compare(label(a),label(b)));
+}
 function fillOptions() {
   const opts=state.options, fingerprint=JSON.stringify(opts);
   if(!parsed || !opts){$('options').hidden=true; $('options-hint').hidden=false; return;}
@@ -165,10 +172,10 @@ function fillOptions() {
   lastOptions=fingerprint;
   for(const [id,items] of [['category',opts.categories],['complexity',opts.complexity_levels]]) {
     $(id).replaceChildren(); option($(id),t('chooseOption'),'');
-    items.forEach(item=>option($(id),item.name,item.id));
+    sortedOptions(items, item => item.name, id === 'complexity').forEach(item=>option($(id),item.name,item.id));
   }
   $('serving-unit').replaceChildren(); option($('serving-unit'),t('chooseUnit'),'');
-  opts.serving_units.forEach(unit=>option($('serving-unit'),unit,unit,unit.toLowerCase()===parsed.document.recipe.servings_unit.toLowerCase()));
+  sortedOptions(opts.serving_units, unit => unit).forEach(unit=>option($('serving-unit'),unit,unit,unit.toLowerCase()===parsed.document.recipe.servings_unit.toLowerCase()));
   $('unit-map').replaceChildren();unitSelects.clear();
   const units=[...new Set(parsed.document.recipe.ingredient_groups.flatMap(g=>g.ingredients.map(i=>i.unit)))];
   for(const unit of units) {
@@ -179,7 +186,7 @@ function fillOptions() {
     const label=text('label',`Ingredients: ${unit || 'no unit'}`),select=document.createElement('select');
     option(select,t('chooseEquivalent'),'__unselected__');
     const match = matchingUnit(opts.ingredient_units, unit);
-    opts.ingredient_units.filter(x => unitMatches(x, unit)).forEach(x=>option(select,x.short_name ? `${x.name} (${x.short_name})`:x.name,x.name));
+    sortedOptions(opts.ingredient_units.filter(x => unitMatches(x, unit)), x => x.name).forEach(x=>option(select,x.short_name ? `${x.name} (${x.short_name})`:x.name,x.name));
     if (match !== undefined) { select.value = match; label.hidden = true; }
     label.append(select);$('unit-map').append(label);unitSelects.set(unit,select);
     select.addEventListener('change',()=>{$('reviewed').checked=false;enable();});
@@ -250,7 +257,20 @@ $('preview').addEventListener('click', async () => {
   }
 });
 $('login').addEventListener('click',()=>action('login',{}));
-$('check').addEventListener('click',()=>action('check',{}));
+function checkConnection() {
+  const raw = $('json').value.trim().replace(/^\x60{3}(?:json)?\s*\r?\n/i, '').replace(/\r?\n\x60{3}$/, '');
+  let language;
+  try {
+    const document = JSON.parse(raw);
+    const recipe = Array.isArray(document) ? document.find(item => item?.recipe)?.recipe : document?.recipe;
+    language = recipe?.language;
+  } catch {
+    // The recipe field can still be empty or incomplete during sign-in.
+  }
+  previewOptions = null;
+  return action('check', {language: language || (uiLanguage === 'nl' ? 'nl-NL' : 'en-US')});
+}
+$('check').addEventListener('click', checkConnection);
 $('logout').addEventListener('click',()=>action('logout',{}));
 $('reviewed').addEventListener('change',enable);
 for(const id of ['category','complexity','serving-unit'])$(id).addEventListener('change',()=>{$('reviewed').checked=false;enable();});
@@ -289,10 +309,15 @@ async function refresh(){if(stopped)return;try{state=await api('status');if(prev
     const result=state.result, action=translateAction(state.action), message=state.busy?(state.action.includes('Lidl window')?t('statusBusySignIn',{action}):t('statusBusy',{action})):state.error || result?.error || (result?.stage==='done'?t('statusDone'):result?.stage==='creating'?t('statusCreating'):'');
     $('status').hidden=!message;$('status').textContent=message;$('status').className=state.error||result?.error?'error':'';
     fillOptions();renderHistory();enable();refreshWeek();
-    if(state.saved_session&&!autoChecked&&!state.busy){autoChecked=true;await action('check',{});}
+    if(state.saved_session&&!autoChecked&&!state.busy){autoChecked=true;await checkConnection();}
   }catch(e){if(!stopped){$('status').hidden=false;$('status').textContent=t('statusUnreachable');state.connected=false;enable();}}}
 applyLanguage(uiLanguage);
-$('app-language').addEventListener('change',()=>applyLanguage($('app-language').value));
+let saveLanguage = Promise.resolve();
+$('app-language').addEventListener('change', () => {
+  const language = $('app-language').value;
+  applyLanguage(language);
+  saveLanguage = saveLanguage.then(() => api('interface-language', {language})).catch(error => showError(error.message));
+});
 refresh();setInterval(refresh,1800);
 
 $('pairing-code').value = location.port + ':' + token;
@@ -398,9 +423,9 @@ function renderWeek() {
       }
       item.append(fields.photoControls);
       if (row.parsed.has_photo) item.append(text('p',t('jsonCover'),'small'));
-      const categoryEntries = opts.categories.map(({id,name}) => ({value:id,names:[name]}));
-      const complexityEntries = opts.complexity_levels.map(({id,name}) => ({value:id,names:[name]}));
-      const servingEntries = opts.serving_units.map(name => ({value:name,names:[name]}));
+      const categoryEntries = sortedOptions(opts.categories, item => item.name).map(({id,name}) => ({value:id,names:[name]}));
+      const complexityEntries = sortedOptions(opts.complexity_levels, item => item.name, true).map(({id,name}) => ({value:id,names:[name]}));
+      const servingEntries = sortedOptions(opts.serving_units, name => name).map(name => ({value:name,names:[name]}));
       for (const [key,label,entries,hint] of [
         ['category',t('category'),categoryEntries,row.suggestions?.category],
         ['complexity',t('difficulty'),complexityEntries,row.suggestions?.complexity],
@@ -411,7 +436,7 @@ function renderWeek() {
         item.append(labelElement);
       }
       const units = new Set(recipe.ingredient_groups.flatMap(group => group.ingredients.map(i => i.unit)));
-      const entries = opts.ingredient_units.map(unit => ({value:unit.name,names:[unit.name,unit.short_name]}));
+      const entries = sortedOptions(opts.ingredient_units, unit => unit.name).map(unit => ({value:unit.name,names:[unit.name,unit.short_name]}));
       for (const unit of units) {
         const choices = entries.filter(entry => unitMatches({name:entry.names[0], short_name:entry.names[1]}, unit));
         if (!choices.length) {

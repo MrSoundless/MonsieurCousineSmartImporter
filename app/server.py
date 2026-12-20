@@ -32,6 +32,7 @@ def preview_week(rows):
 
 class App:
     def __init__(self, root):
+        self.language_file = root / 'interface-language.txt'
         self.root, self.session, self.journal = root, Session(root), Journal(root)
         self.backend = Backend(self.session)
         self.importer = Importer(self.journal, self.backend, root)
@@ -141,6 +142,11 @@ def make_handler(app):
             content = (HERE / 'web' / name).read_bytes()
             if name == 'index.html':
                 content = content.replace(b'__TOKEN__', app.token.encode())
+                try:
+                    language = app.language_file.read_text(encoding='ascii').strip()
+                except (OSError, UnicodeError):
+                    language = ''
+                content = content.replace(b'__INTERFACE_LANGUAGE__', language.encode() if language in ('en', 'nl') else b'')
             self.send(200, content, mime)
 
         def do_POST(self):
@@ -170,6 +176,16 @@ def make_handler(app):
                 self.send(500, {'error': explain(exc)})
 
         def dispatch(self, data):
+            if self.path == '/api/interface-language':
+                keys(data, ['language'], ['language'], 'Request')
+                if data['language'] not in ('en', 'nl'):
+                    raise InputError('Invalid interface language.')
+                with app.lock:
+                    temporary = app.language_file.with_suffix('.tmp')
+                    temporary.write_text(data['language'], encoding='ascii')
+                    temporary.replace(app.language_file)
+                self.send(200, {'saved': True})
+                return
             if self.path == '/api/browser-session':
                 keys(data, ['cookies'], ['cookies'], 'Pairing')
                 cookies = data['cookies']
@@ -239,12 +255,15 @@ def make_handler(app):
                     result['options'] = asyncio.run(app.backend.options(language))
                 self.send(200, result)
             elif self.path in ['/api/login', '/api/check']:
-                keys(data, [], [], 'Request')
                 interactive = self.path == '/api/login'
+                keys(data, [] if interactive else ['language'], [], 'Request')
+                language = data.get('language', 'en-US')
+                if not isinstance(language, str) or not re.fullmatch(r'[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}', language):
+                    raise InputError('Invalid recipe language.')
                 async def work():
                     with app.lock:
                         app.options = None
-                    opts = await login(app.session, app.backend) if interactive else await app.backend.options()
+                    opts = await login(app.session, app.backend) if interactive else await app.backend.options(language)
                     with app.lock:
                         app.options = opts
                     return {'connected': True}

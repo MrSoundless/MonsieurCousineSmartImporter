@@ -278,6 +278,10 @@ class LocalSecurityTests(unittest.TestCase):
                         self.assertEqual(len(res.json()['rows']), 2)
                     self.assertEqual(client.post('/api/preview',headers=headers|{'Origin':'https://evil.test'},json={}).status_code,403)
                     self.assertEqual(client.get('/api/status',headers=headers).status_code,200)
+                    result = client.post('/api/interface-language', headers=headers, json={'language': 'nl'})
+                    self.assertEqual(result.status_code, 200)
+                    self.assertEqual(App(Path(tmp)).language_file.read_text(encoding='ascii'), 'nl')
+                    self.assertIn('name="interface-language" content="nl"', client.get('/').text)
                     self.assertEqual(client.get('/../storage.py').status_code,404)
             finally:
                 server.shutdown();server.server_close();thread.join()

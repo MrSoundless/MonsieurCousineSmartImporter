@@ -48,7 +48,7 @@ class Backend:
     def __init__(self, session):
         self.session = session
 
-    def client(self):
+    def client(self, language=LANG):
         saved = self.session.load()
         if not saved:
             raise RemoteError('Sign in to your Lidl account first.')
@@ -58,8 +58,8 @@ class Backend:
                 jar.set(c['name'], c['value'], domain=c['domain'], path=c.get('path', '/'))
         return httpx.AsyncClient(cookies=jar, timeout=45, follow_redirects=False, headers={
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36',
-            'Accept': 'application/json, text/plain, */*', 'Accept-Language': LANG,
-            'Origin': BASE, 'Referer': BASE + '/en/', 'device-type': 'web'})
+            'Accept': 'application/json, text/plain, */*', 'Accept-Language': language,
+            'Origin': BASE, 'Referer': BASE + '/' + language.split('-')[0].lower() + '/', 'device-type': 'web'})
 
     @staticmethod
     def response(response):
@@ -85,22 +85,23 @@ class Backend:
             raise RemoteError(f'{detail} Service code {safe_code}. Open the existing recipe on the website to check it.')
         return result
 
-    async def call(self, endpoint, method='GET', payload=None):
-        body = {'endpoint': endpoint, 'lang': LANG, 'method': method}
+    async def call(self, endpoint, method='GET', payload=None, language=LANG):
+        body = {'endpoint': endpoint, 'lang': language, 'method': method}
         if payload is not None:
             body['payload'] = payload
-        async with self.client() as client:
+        async with self.client(language) as client:
             response = await client.post(BASE + '/proxy-api', json=body, headers={'x-request-id': str(uuid.uuid4())})
         return self.response(response)
 
-    async def options(self):
+    async def options(self, language=LANG):
         # A protected read proves more than merely having a cookie on disk.
-        check = await self.call('api/v3/auth/user/recipes?size=1&page=1&filters[status][]=draft')
+        check = await self.call('api/v3/auth/user/recipes?size=1&page=1&filters[status][]=draft',
+                                language=language)
         if not isinstance((check.get('data') or {}).get('recipes'), list):
             raise RemoteError('Could not verify your account. Sign in again.')
-        async with self.client() as client:
+        async with self.client(language) as client:
             res = await client.post(BASE + '/wp-admin/admin-ajax.php', data={'action': 'load_recipe_post'},
-                                    headers={'Referer': BASE + '/en/create-recipe'})
+                                    headers={'Referer': BASE + '/' + language.split('-')[0].lower() + '/create-recipe'})
         guide = self.response(res).get('guide') or {}
         result = {
             'complexity_levels': [{'id': int(x['id']), 'name': x['name']} for x in guide.get('level_options', [])],
@@ -108,18 +109,19 @@ class Backend:
             'serving_units': [x['unit_name'] for x in guide.get('serving_units', [])],
             'ingredient_units': [{'name': x['unit_name'], 'short_name': x.get('unit_short_name')} for x in guide.get('ingredient_units', [])]}
         if not all(result.values()) or not any(str(x.get('id')) == '13' for x in guide.get('device_options', [])):
-            raise RemoteError('The English recipe options for Smart are unavailable.')
+            raise RemoteError(f'The {language} recipe options for Smart are unavailable.')
         return result
 
-    async def get(self, recipe_id):
-        result = await self.call(f'api/v3/auth/user/recipes/{int(recipe_id)}')
+    async def get(self, recipe_id, language=LANG):
+        result = await self.call(f'api/v3/auth/user/recipes/{int(recipe_id)}', language=language)
         recipe = (result.get('data') or {}).get('recipe')
         if not isinstance(recipe, dict) or str(recipe.get('id')) != str(recipe_id):
             raise RemoteError('This recipe was not found in the signed-in account.')
         return recipe
 
-    async def upload(self, path, ai_generated):
-        result = await self.call('api/v1/media/image/upload-url', 'POST', {'fileName': 'recipe.jpg', 'mimeType': 'image/jpeg'})
+    async def upload(self, path, ai_generated, language=LANG):
+        result = await self.call('api/v1/media/image/upload-url', 'POST',
+                                 {'fileName': 'recipe.jpg', 'mimeType': 'image/jpeg'}, language=language)
         presign = result.get('data') or {}
         url, media_id = presign.get('url', ''), presign.get('mediaId')
         parsed = urlparse(url)
@@ -132,7 +134,7 @@ class Backend:
         if res.status_code >= 300:
             raise RemoteError('The image could not be saved. No draft was created.')
         for _ in range(20):
-            result = await self.call(f'api/v1/media?ids[]={media_id}')
+            result = await self.call(f'api/v1/media?ids[]={media_id}', language=language)
             media = (result.get('data') or {}).get('media') or []
             if media and str(media[0].get('uploadStatus')) == '3':
                 return {'portraitMediaId': None, 'landscapeMediaId': media_id,
@@ -272,7 +274,8 @@ def cover_image(root, title, supplied=None):
 
 
 def make_payload(recipe, media):
-    payload = {'status': 'draft', 'source': 'member', 'languageLocale': LANG, 'deviceTypeIds': [13],
+    language = recipe.get('language') or LANG
+    payload = {'status': 'draft', 'source': 'member', 'languageLocale': language, 'deviceTypeIds': [13],
                'title': recipe['title'], 'description': recipe.get('description', ''), 'allowSocialSharing': False,
                'complexityId': recipe['complexity_id'], 'categoryIds': recipe['category_ids'],
                'nutrients': _build_nutrients(*(recipe.get(k) for k in ['calories', 'protein', 'carbohydrate', 'fat'])),
@@ -280,8 +283,8 @@ def make_payload(recipe, media):
     payload['servingSizes'] = [{'isDefault': True, 'amount': recipe['servings_amount'], 'unit': recipe['servings_unit'],
                                'instruction': '', 'preparationTime': recipe['prep_time_minutes'],
                                'readyInTime': recipe['ready_time_minutes'],
-                               'steps': _build_api_steps(recipe['steps'], LANG),
-                               'ingredientGroups': _build_ingredient_groups(None, recipe['ingredient_groups'], LANG)}]
+                               'steps': _build_api_steps(recipe['steps'], language),
+                               'ingredientGroups': _build_ingredient_groups(None, recipe['ingredient_groups'], language)}]
     return payload
 
 
@@ -343,9 +346,10 @@ STAGES = {'new': 'Prepared', 'uploading': 'Saving image', 'photo_ready': 'Image 
 
 
 def public_job(job):
+    language = (job.get('recipe') or {}).get('language') or LANG
     return {k: job.get(k) for k in ['digest', 'title', 'stage', 'recipe_id', 'error']} | {
         'stage_label': STAGES.get(job['stage'], job['stage']),
-        'edit_url': BASE + '/en/create-recipe?recipe_id=' + str(job['recipe_id']) if job.get('recipe_id') else None,
+        'edit_url': BASE + '/' + language.split('-')[0].lower() + '/create-recipe?recipe_id=' + str(job['recipe_id']) if job.get('recipe_id') else None,
         'can_resume': job['stage'] not in ['creating', 'done']}
 
 
@@ -358,7 +362,8 @@ class Importer:
         existing = self.journal.get(account, parsed['digest'])
         if existing:
             return public_job(existing)
-        options = await self.backend.options()  # Refresh on every new import, not only login.
+        language = parsed['document']['recipe'].get('language') or LANG
+        options = await self.backend.options(language)  # Refresh on every new import, not only login.
         recipe = prepare(parsed, choices, options)
         path, ai = cover_image(self.root, recipe['title'], photo)
         job = {'digest': parsed['digest'], 'title': recipe['title'], 'stage': 'new', 'recipe_id': None,
@@ -367,6 +372,7 @@ class Importer:
         return await self.run(account, job)
 
     async def run(self, account, job):
+        language = job['recipe'].get('language') or LANG
         def checkpoint(stage):
             job['stage'], job['error'] = stage, None
             self.journal.save(account, job['digest'], job)
@@ -377,20 +383,20 @@ class Importer:
                 raise RemoteError('Draft creation may have succeeded. Check My recipes on the Monsieur Cuisine site before retrying.')
             if job['stage'] in ['new', 'uploading']:
                 checkpoint('uploading')
-                job['media'] = await self.backend.upload(job['photo_path'], job['ai_generated'])
+                job['media'] = await self.backend.upload(job['photo_path'], job['ai_generated'], language=language)
                 job['payload'] = make_payload(job['recipe'], job['media'])
                 checkpoint('photo_ready')
             payload = job['payload']
             if job['stage'] == 'photo_ready':
                 base = {k: v for k, v in payload.items() if k not in ['servingSizes', 'thumbnail', 'detailsImage']}
                 checkpoint('creating')  # Must survive a crash/timeout before POST completes.
-                result = await self.backend.call('api/v3/auth/user/recipes/', 'POST', base)
+                result = await self.backend.call('api/v3/auth/user/recipes/', 'POST', base, language=language)
                 recipe_id = ((result.get('data') or {}).get('recipe') or {}).get('id')
                 if isinstance(recipe_id, bool) or not str(recipe_id).isdigit() or int(recipe_id) < 1:
                     raise RemoteError('No recipe ID was returned. Check My recipes before retrying.')
                 job['recipe_id'] = int(recipe_id)
                 checkpoint('created')  # Persist ID before any next request.
-            current = await self.backend.get(job['recipe_id'])
+            current = await self.backend.get(job['recipe_id'], language=language)
             if current.get('status') == 'private-publish':
                 verify(current, payload)
                 checkpoint('done')
@@ -402,15 +408,17 @@ class Importer:
                 if current.get('title') != job['title']:
                     raise RemoteError('The title changed on the website. The import was stopped to preserve your edits.')
                 checkpoint('updating')
-                await self.backend.call(f"api/v3/auth/user/recipes/{job['recipe_id']}", 'PUT', payload)
-                current = await self.backend.get(job['recipe_id'])
+                await self.backend.call(f"api/v3/auth/user/recipes/{job['recipe_id']}", 'PUT', payload,
+                                        language=language)
+                current = await self.backend.get(job['recipe_id'], language=language)
                 verify(current, payload)
                 checkpoint('saved')
             else:
                 verify(current, payload)
             checkpoint('publishing')
-            await self.backend.call(f"api/v3/auth/user/recipes/{job['recipe_id']}", 'PATCH', {'status': 'private-publish'})
-            current = await self.backend.get(job['recipe_id'])
+            await self.backend.call(f"api/v3/auth/user/recipes/{job['recipe_id']}", 'PATCH',
+                                    {'status': 'private-publish'}, language=language)
+            current = await self.backend.get(job['recipe_id'], language=language)
             if current.get('status') != 'private-publish':
                 raise RemoteError('Private publishing has not been confirmed. Check the existing recipe before resuming.')
             verify(current, payload)

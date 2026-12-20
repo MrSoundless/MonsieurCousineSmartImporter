@@ -233,7 +233,11 @@ def make_handler(app):
                     self.send(200, preview_week(rows))
                     return
                 parsed = parse(data['json'])
-                self.send(200, preview_recipe(parsed))
+                result = preview_recipe(parsed)
+                if app.options:
+                    language = parsed['document']['recipe'].get('language') or 'en-US'
+                    result['options'] = asyncio.run(app.backend.options(language))
+                self.send(200, result)
             elif self.path in ['/api/login', '/api/check']:
                 keys(data, [], [], 'Request')
                 interactive = self.path == '/api/login'

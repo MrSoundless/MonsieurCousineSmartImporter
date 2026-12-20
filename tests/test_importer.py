@@ -46,12 +46,13 @@ def stored(payload, recipe_id=42):
 
 class FakeBackend:
     def __init__(self):
-        self.calls, self.current, self.problem = [], None, None
-    async def options(self):
+        self.calls, self.current, self.problem, self.option_language = [], None, None, None
+    async def options(self, language='en-US'):
+        self.option_language = language
         return OPTIONS
-    async def upload(self, path, ai):
+    async def upload(self, path, ai, language='en-US'):
         return {'landscapeMediaId':8,'portraitMediaId':None,'landscapeIsAiGenerated':ai,'portraitIsAiGenerated':False}
-    async def call(self, endpoint, method='GET', payload=None):
+    async def call(self, endpoint, method='GET', payload=None, language='en-US'):
         self.calls.append((method,copy.deepcopy(payload)))
         if method=='POST':
             self.current = {'id':42, 'status':'draft','title':payload['title']}
@@ -75,11 +76,31 @@ class FakeBackend:
                 raise httpx.ReadTimeout('no response')
             return {'code':0}
         raise AssertionError(method)
-    async def get(self, recipe_id):
+    async def get(self, recipe_id, language='en-US'):
         return copy.deepcopy(self.current)
 
 
 class ValidationTests(unittest.TestCase):
+    def test_legacy_dutch_export_preserves_language_and_title(self):
+        source = document()
+        recipe = source['recipe']
+        recipe.update(language='nl-NL', title='Komkommersalade')
+        recipe['ingredient_groups'][0]['ingredients'][0]['amount'] = '1'
+        parsed = parse(json.dumps(source))
+        recipe = parsed['document']['recipe']
+        self.assertEqual(recipe['language'], 'nl-NL')
+        self.assertEqual(recipe['title'], 'Komkommersalade')
+        self.assertEqual(recipe['ingredient_groups'][0]['ingredients'][0]['amount'], '1')
+        payload = make_payload(prepare(parsed, CHOICES, OPTIONS), None)
+        self.assertEqual(payload['languageLocale'], 'nl-NL')
+
+    def test_other_language_is_preserved_and_missing_language_falls_back(self):
+        source = document()
+        source['recipe']['language'] = 'fr-FR'
+        self.assertEqual(parse(json.dumps(source))['document']['recipe']['language'], 'fr-FR')
+        source['recipe'].pop('language')
+        self.assertEqual(parse(json.dumps(source))['document']['recipe']['language'], 'en-US')
+
     def test_rice_program_builds_and_keeps_heat_guard(self):
         doc = document()
         step = {'title':'Rijst koken','text':'Kies het rijstprogramma.',
@@ -165,6 +186,10 @@ class TransactionTests(unittest.IsolatedAsyncioTestCase):
     async def asyncTearDown(self):self.temp.cleanup()
     async def start(self):return await self.importer.start('account-a',self.parsed,CHOICES)
     async def resume(self):return await self.importer.run('account-a',self.journal.get('account-a',self.parsed['digest']))
+    async def test_import_fetches_options_for_recipe_language(self):
+        self.parsed['document']['recipe']['language'] = 'nl-NL'
+        await self.start()
+        self.assertEqual(self.backend.option_language, 'nl-NL')
     async def test_complete_private_readback_and_dedupe(self):
         result=await self.start();self.assertEqual(result['stage'],'done')
         self.assertEqual([x[0] for x in self.backend.calls],['POST','PUT','PATCH'])

@@ -93,13 +93,15 @@ def parse(text):
     if type(doc['import_ready']) is not bool:
         fail('import_ready must be true or false. The importer always validates the recipe.')
     recipe = doc['recipe']
-    required = ['title', 'language', 'servings_amount', 'servings_unit', 'prep_time_minutes',
+    required = ['title', 'servings_amount', 'servings_unit', 'prep_time_minutes',
                 'ready_time_minutes', 'ingredient_groups', 'steps']
-    keys(recipe, required + ['description', 'calories', 'protein', 'carbohydrate', 'fat'], required, 'Recipe')
+    keys(recipe, required + ['language', 'description', 'calories', 'protein', 'carbohydrate', 'fat'],
+         required, 'Recipe')
     string(recipe['title'], 'Title', 120)
     string(recipe.get('description', ''), 'Description', 5000, True)
-    if recipe['language'] != 'en-US':
-        fail('Use en-US as the recipe language.')
+    language = recipe.get('language') or 'en-US'
+    string(language, 'Language', 35)
+    recipe['language'] = language
     number(recipe['servings_amount'], 'Servings', 0.1, 100)
     string(recipe['servings_unit'], 'Serving unit', 50)
     for key in ['prep_time_minutes', 'ready_time_minutes']:
@@ -118,7 +120,9 @@ def parse(text):
             keys(ingredient, ['name', 'amount', 'unit', 'optional'], ['name', 'amount', 'unit'], 'Ingredient')
             string(ingredient['name'], 'Ingredient name', 200)
             string(ingredient['amount'], 'Amount', 50)
-            if not re.fullmatch(r'(?:\d+(?:\.\d+)?|naar smaak)', ingredient['amount']):
+            if ingredient['amount'] == 'naar smaak':
+                ingredient['amount'] = 'to taste'
+            if not re.fullmatch(r'(?:\d+(?:\.\d+)?|to taste)', ingredient['amount']):
                 fail('Amounts must be positive decimals written as strings, such as "0.5", or "to taste".')
             if ingredient['amount'] != 'to taste' and float(ingredient['amount']) <= 0:
                 fail('An amount must be greater than zero.')

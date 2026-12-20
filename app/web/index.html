@@ -1,15 +1,60 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="importer-token" content="__TOKEN__"><title>My recipes · Monsieur Cuisine</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
-<body><header><div class="brand"><span class="mark" aria-hidden="true">mc</span><div><strong>My recipes</strong><span>For Monsieur Cuisine Smart</span></div></div><button id="stop" class="quiet">Exit</button></header>
-<main><div class="intro"><p class="eyebrow">FROM IDEA TO YOUR KITCHEN</p><h1>Your next recipe,<br>on your Monsieur Cuisine.</h1><p>Paste your recipe JSON, review the steps, and save it privately.</p></div>
-<section class="account card" aria-labelledby="account-title"><div><h2 id="account-title">Your account</h2><p id="connection">Signed out</p><p class="small">Use the same Lidl account as on your Smart.</p></div><div class="actions"><button id="login">Sign in to Lidl</button><button id="check" class="secondary" hidden>Check connection</button><button id="logout" class="quiet" hidden>Sign out</button></div></section>
-<details class="card"><summary>Sign in with your regular browser</summary><p>In Chrome or Edge, sign in to <a href="https://www.monsieur-cuisine.com/en" target="_blank" rel="noopener noreferrer">Monsieur Cuisine</a>. Then open the Monsieur Cuisine Importer Link extension and paste the code below.</p><label for="pairing-code">Pairing code</label><input id="pairing-code" type="text" readonly autocomplete="off"><p>See the README for browser extension setup.</p></details><div id="status" role="status" aria-live="polite" hidden></div>
-<div class="workspace"><section class="card input-panel" aria-labelledby="paste-title"><p class="eyebrow">YOUR RECIPE</p><h2 id="paste-title">Paste and preview</h2><label for="json">Recipe JSON</label><textarea id="json" spellcheck="false" placeholder="Paste the full recipe JSON or an array of recipes…"></textarea><div class="input-tools"><button id="preview">Preview recipes</button><label class="file-label">Or open a file<input id="json-file" type="file" accept=".json,application/json,text/plain"></label></div><p class="small">Ask ChatGPT for mc-smart-recipe/1.0 JSON using the included recipe prompt.</p><div id="input-error" class="error" role="alert" hidden></div>
-<details><summary>What happens to my data?</summary><p>The importer runs on this computer. It contacts Lidl, Monsieur Cuisine and image storage for sign-in and saving. Your Windows account protects the saved session with local encryption. The importer sends no data to OpenAI.</p></details></section>
-<section class="card recipe-panel" aria-labelledby="recipe-title"><div id="empty"><div class="plate" aria-hidden="true"><span>+</span></div><h2 id="recipe-title">Recipe preview</h2><p>Review the ingredients and steps here before importing.</p></div><div id="recipe" hidden></div></section></div>
-<section id="publish-panel" class="card" hidden><p class="eyebrow">READY TO IMPORT</p><h2>Review import settings</h2><p id="options-hint">Sign in to load current categories and units.</p><div id="options" hidden><div class="fields"><label>Category<select id="category"><option value="">Choose a category</option></select></label><label>Difficulty<select id="complexity"><option value="">Choose a level</option></select></label><label>Serving unit<select id="serving-unit"></select></label></div><div id="unit-map" class="fields"></div><p class="small">Choose equivalent units. Quantities are kept as entered.</p></div>
-<div class="cover-choice"><div><h3>Recipe cover image</h3><p>Choose your own cover photo or use the automatic recipe card.</p></div><label class="file-label">Choose a cover image<input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label></div><p id="photo-name" class="small">Automatic recipe card</p><label class="checkline" id="ai-line" hidden><input type="checkbox" id="photo-ai"> This image was AI-generated.</label>
-<label class="checkline"><input type="checkbox" id="reviewed"> I checked the ingredients, bowl fill, accessories, settings and doneness. I am using my own account.</label><div class="publish-actions"><button id="import" disabled>Save privately to Monsieur Cuisine</button><span class="small">Saved privately to your account.</span></div><p class="small">The importer checks the format and some device limits. Review the cooking instructions yourself.</p></section>
-<section id="week-panel" class="card"><h2>Meal plan and shopping list</h2><p>Paste an array of complete recipes above. You can preview it without signing in.</p><button id="week-preview">Preview meal plan</button><div id="week-items"></div><div id="week-shopping"></div><button id="week-download" hidden>Download meal plan and list</button><button id="week-import" disabled>Save selected recipes privately</button><p class="small">Your meal plan and shopping list stay on this computer.</p><div id="week-progress" role="status" aria-live="polite"></div></section><section id="history-panel" class="card" hidden><h2>Import history</h2><div id="history"></div></section>
-<section class="how"><h2>Find recipes on your Smart</h2><p>Connect your Smart to Wi-Fi and sign in with the same Lidl account. Look for privately saved recipes under your own recipes. Refresh if they do not appear immediately.</p><p class="small">Check your Smart to confirm that the recipe has synced.</p></section>
-<footer>Unofficial personal importer · Windows · Smart (MC3.0)<br>Based on Unofficial-Monsieur-Cuisine-MCP. Changes to the Monsieur Cuisine service can affect compatibility.</footer></main></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="importer-token" content="__TOKEN__">
+  <title>My recipes · Monsieur Cuisine</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="mark" aria-hidden="true">mc</span><div><strong data-i18n="brandTitle">My recipes</strong><span data-i18n="brandSubtitle">For Monsieur Cuisine Smart</span></div></div>
+  <div class="header-actions">
+    <label class="language-control" for="app-language"><span data-i18n="interfaceLanguage">Language</span><select id="app-language"><option value="en">English</option><option value="nl">Nederlands</option></select></label>
+    <button id="stop" class="quiet" data-i18n="exit">Exit</button>
+  </div>
+</header>
+<main>
+  <div class="intro"><p class="eyebrow" data-i18n="introEyebrow">FROM IDEA TO YOUR KITCHEN</p><h1><span data-i18n="introLine1">Your next recipe,</span><br><span data-i18n="introLine2">on your Monsieur Cuisine.</span></h1><p data-i18n="introLead">Paste your recipe JSON, review the ingredients, and save it privately.</p></div>
+  <div id="status" role="status" aria-live="polite" hidden></div>
+  <section class="account card" aria-labelledby="account-title">
+    <div><h2 id="account-title" data-i18n="accountTitle">Your account</h2><p id="connection" data-i18n="connectionSignedOut">Signed out</p><p class="small" data-i18n="accountHint">Use the same Lidl account as on your Smart.</p></div>
+    <div class="actions"><button id="login" data-i18n="signIn">Sign in to Lidl</button><button id="check" class="secondary" hidden data-i18n="checkConnection">Check connection</button><button id="logout" class="quiet" hidden data-i18n="signOut">Sign out</button></div>
+  </section>
+  <details class="card browser-card">
+    <summary data-i18n="browserSignInSummary">Sign in with your regular browser</summary>
+    <p><span data-i18n="browserSignInText">In Chrome or Edge, sign in to </span><a href="https://www.monsieur-cuisine.com/en" target="_blank" rel="noopener noreferrer" data-i18n="browserSignInLink">Monsieur Cuisine</a><span data-i18n="browserSignInAfter">. Then open the Monsieur Cuisine Importer Link extension and paste the code below.</span></p>
+    <label for="pairing-code" data-i18n="pairingCode">Pairing code</label><input id="pairing-code" type="text" readonly autocomplete="off">
+    <p data-i18n="browserReadme">See the README for browser extension setup.</p>
+  </details>
+  <div class="workspace">
+    <section class="card input-panel" aria-labelledby="paste-title">
+      <p class="eyebrow" data-i18n="recipeEyebrow">YOUR RECIPE</p><h2 id="paste-title" data-i18n="pasteTitle">Paste and preview</h2>
+      <label for="json" data-i18n="recipeJson">Recipe JSON</label><textarea id="json" spellcheck="false" data-i18n-placeholder="jsonPlaceholder" placeholder="Paste the full recipe JSON or an array of recipes…"></textarea>
+      <div class="input-tools"><button id="preview" data-i18n="previewRecipes">Preview recipes</button><label class="file-label"><span data-i18n="openFile">Or open a file</span><input id="json-file" type="file" accept=".json,application/json,text/plain"></label></div>
+      <p class="small" data-i18n="recipePrompt">Ask ChatGPT for mc-smart-recipe/1.0 JSON using the included recipe prompt.</p><div id="input-error" class="error" role="alert" hidden></div>
+      <details><summary data-i18n="dataTitle">What happens to my data?</summary><p data-i18n="dataText">The importer runs on this computer. It contacts Lidl, Monsieur Cuisine and image storage for sign-in and saving. Your Windows account protects the saved session with local encryption.</p></details>
+    </section>
+    <section class="card recipe-panel" aria-labelledby="recipe-title">
+      <div id="empty"><div class="plate" aria-hidden="true"><span>+</span></div><h2 id="recipe-title" data-i18n="recipePreviewTitle">Recipe preview</h2><p data-i18n="recipePreviewHint">Review the ingredients and instructions before importing.</p></div><div id="recipe" hidden></div>
+    </section>
+  </div>
+  <section id="publish-panel" class="card" hidden>
+    <p class="eyebrow" data-i18n="readyEyebrow">READY TO IMPORT</p><h2 data-i18n="reviewSettings">Review import settings</h2><p id="options-hint" data-i18n="optionsHint">Sign in to load current categories and units.</p>
+    <div id="options" hidden><div class="fields"><label><span data-i18n="category">Category</span><select id="category"><option value="" data-i18n="chooseCategory">Choose a category</option></select></label><label><span data-i18n="difficulty">Difficulty</span><select id="complexity"><option value="" data-i18n="chooseDifficulty">Choose a level</option></select></label><label><span data-i18n="servingUnit">Serving unit</span><select id="serving-unit"></select></label></div><div id="unit-map" class="fields"></div><p class="small" data-i18n="unitMapHint">Choose equivalent units. Quantities are kept as entered.</p></div>
+    <div class="cover-choice"><div><h3 data-i18n="coverTitle">Recipe cover image</h3><p data-i18n="coverHint">Choose your own cover photo or use the automatic recipe card.</p></div><label class="file-label"><span data-i18n="chooseCover">Choose a cover image</span><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label></div>
+    <p id="photo-name" class="small" data-i18n="automaticCard">Automatic recipe card</p><label class="checkline" id="ai-line" hidden><input type="checkbox" id="photo-ai"><span data-i18n="aiPhoto">This image was AI-generated.</span></label>
+    <label class="checkline"><input type="checkbox" id="reviewed"><span data-i18n="reviewedCheck">I checked the ingredients, bowl fill, accessories, settings and doneness. I am using my own account.</span></label>
+    <div class="publish-actions"><button id="import" disabled data-i18n="savePrivate">Save privately to Monsieur Cuisine</button><span class="small" data-i18n="savedPrivate">Saved privately to your account.</span></div><p class="small" data-i18n="safetyHint">The importer checks the format and some device limits. Review the cooking instructions yourself.</p>
+  </section>
+  <section id="week-panel" class="card">
+    <h2 data-i18n="weekTitle">Meal plan and shopping list</h2><p data-i18n="weekHint">Paste an array of complete recipes above. You can preview it without signing in.</p><button id="week-preview" data-i18n="weekPreview">Preview meal plan</button><div id="week-items"></div><div id="week-shopping"></div><button id="week-download" hidden data-i18n="weekDownload">Download meal plan and list</button><button id="week-import" disabled data-i18n="weekImport">Save selected recipes privately</button><p class="small" data-i18n="weekPrivacy">Your meal plan and shopping list stay on this computer.</p><div id="week-progress" role="status" aria-live="polite"></div>
+  </section>
+  <section id="history-panel" class="card" hidden><h2 data-i18n="historyTitle">Import history</h2><div id="history"></div></section>
+  <section class="how"><h2 data-i18n="howTitle">Find recipes on your Smart</h2><p data-i18n="howText">Connect your Smart to Wi-Fi and sign in with the same Lidl account. Look for privately saved recipes under your own recipes. Refresh if they do not appear immediately.</p><p class="small" data-i18n="smartCheck">Check your Smart to confirm that the recipe has synced.</p></section>
+  <footer data-i18n="footer">Unofficial personal importer · Windows · Smart (MC3.0)<br>Based on Unofficial-Monsieur-Cuisine-MCP. Changes to the Monsieur Cuisine service can affect compatibility.</footer>
+</main>
+</body>
+</html>

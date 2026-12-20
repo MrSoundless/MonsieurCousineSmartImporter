@@ -42,7 +42,7 @@ $env:PYTHONPATH = (Resolve-Path app).Path
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Tests use local fixtures and mocked account operations. This edition uses the English `en-US` recipe locale. Real-account import and device sync for this edition have yet to be verified. Changes to the unofficial web integration can affect compatibility.
+Tests use local fixtures and mocked account operations. The interface supports English and Dutch and remembers the selected language in the browser. The importer fetches category, difficulty, serving-unit and ingredient-unit options from the recipe's JSON language. Missing language falls back to `en-US`. Real-account import and device sync for this edition have yet to be verified. Changes to the unofficial web integration can affect compatibility.
 
 ## License and credits
 

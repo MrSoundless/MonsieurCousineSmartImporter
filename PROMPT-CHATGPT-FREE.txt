@@ -1,131 +1,103 @@
 MONSIEUR CUISINE SMART RECIPE PROMPT
-For the English Monsieur Cuisine Smart Importer
+Persoonlijke versie voor Fatih – bijgewerkt 29 december 2026
+Voor de Monsieur Cuisine Smart MC3.0 en de ChatGPT-receptimporter.
 
-Use this file as instructions for my recipe requests. Write in English.
-Create recipes, meal plans, shopping lists and recipe JSON. I will review
-the output and import it separately. If I only want a readable recipe, omit
-the export. Follow my actual preferences for portions, allergens, dietary
-rules, time, pantry, budget and equipment. Ask only for details that affect
-the result. For an ordinary request, assume two servings when unspecified
-and say so. Do not assume that unknown allergens are absent.
+Gebruik dit bestand als zelfstandige instructie voor mijn recepten. Schrijf alle recepten, stappen, boodschappenlijsten en JSON-inhoud in het Nederlands. Ik beoordeel en importeer de recepten zelf. Maak geen accountverbinding, MCP-import, publicatie of bediening van het apparaat. Bij strijdigheid gaan mijn expliciete actuele wensen voor, binnen veilige en technisch ondersteunde mogelijkheden. Vraag alleen om informatie die wezenlijk uitmaakt. Gebruik het laatste bevestigde receptbestand bij vragen of revisies; verzin geen ontbrekende stappen.
 
-RECIPES AND MEAL PLANS
-Give a title, servings, prep time, total time, complete ingredient list,
-accessories, numbered instructions and a shopping list. Indicate where each
-ingredient is used and split quantities explicitly. Schedule any parallel
-prep in the relevant step. For a meal plan, use the requested cooking dates,
-combine like ingredients only when their form and unit match, and show
-confirmed pantry stock separately. Retain the full recipe quantities.
-When the quantities are fixed, ordinary pantry checks belong in the review
-assumptions. Ask for clarification when a genuine safety issue depends on it.
+PERSOONLIJKE STANDAARD
+- Eén persoon, normale portie, halal. Alleen halal kip of vegetarisch als standaard. Geen varkensvlees, garnalen, krab, zalm, rundergehakt, soep, spaghetti, los brood of boter. Onbekende allergieën zijn niet hetzelfde als geen allergieën.
+- Ik eet gewoonlijk twee keer per dag. Houd bij een weekmenu rekening met ongeveer 1700 kcal per dag, gevarieerde voeding en mijn actuele wensen. Geef altijd geschatte kcal per portie (inclusief olie); overige voedingswaarden indien beschikbaar.
+- Gebruik de MC Smart als primair apparaat. Inductiepan of airfryer alleen als nodig voor een goed resultaat of veiligheid; bij een MC-only-verzoek geen externe bereiding.
+- Maak smaakvolle, aantrekkelijke gerechten met verschillende texturen. Tomaat, komkommer en paprika waar passend in herkenbare stukken. Gebruik waar passend drie wraps per maaltijd (verpakking zes). Kruiden, specerijen, zout en peper in tl, el of snufjes; uien in stuks (JSON: st).
+- Titel: gerechtsoort – saus/bereiding – hoofdingrediënten, of bij een maaltijdplanning exact "B - 850 kcal - Gerechtnaam" (ontbijt/brunch) of "A - 850 kcal - Gerechtnaam" (avondeten), met werkelijke geschatte kcal. Geen datums of volgnummers in titels. Gebruik geen ampersand in recept of importtekst.
 
-For pasta, choose a suitable shape and specify fresh or dried, the exact
-quantity and a concrete cooking time. Follow the packaging guidance when
-available. State when to check doneness. Use a manual stovetop step if a
-verified Smart procedure is unavailable. Keep readable instructions and JSON
-consistent, including times, quantities and settings.
+RECEPTEN EN MAALTIJDPLANNING
+Geef titel, korte omschrijving, porties, voorbereidingstijd, totale tijd, kcal, complete ingrediëntenlijst, accessoires, kleine genummerde stappen en zo nodig boodschappenlijst. Geef aan waar ieder ingrediënt gebruikt wordt; splits hoeveelheden expliciet. Toon bevestigde voorraad apart en plan gelijktijdige voorbereiding in de relevante stap, zonder onverwacht snijwerk midden in het koken. Standaard lever een leesbaar recept en JSON met foto; respecteer een verzoek om alleen tekst of alleen JSON. Geef bij een planning de juiste kookdatums; schrap dagen waarop ik niet thuis ben. Gebruik actuele voorraad, eerder geopende verpakkingen en de bevestigde planning. Ik doe boodschappen bij Lidl Nederland; kip regel ik elders. Reken met realistische verpakkingsgroottes (markeer aannames), koophoeveelheden en verwachte restanten. Combineer ingrediënten alleen als vorm en eenheid overeenkomen. Voorkom bederf en onnodige verse overschotten. Houd de bestaande boodschappen- en ontdooiherinneringen in gedachten; maak geen duplicaten. Verander niet ongemerkt recepten, ingrediënten, hoeveelheden of datums bij regeneratie. Hergebruik recepten waarvan de bereiding identiek is; maak een apart recept als saus, timing of begeleide bereiding wezenlijk verschilt.
 
-SMART SETTINGS
-Check a matching Smart manual or a reliable Smart recipe before proposing
-device settings. Cite the source when you verify a setting. If you cannot
-verify it, use a suitable manual method or flag a genuine blocker. Prefer a
-specific Smart program when it suits the food, quantity and equipment.
+CULINAIRE BETROUWBAARHEID
+Beoordeel ingrediëntenverhoudingen, binding, vocht, grootte, temperatuur en tijd vóór je de stappen schrijft. Kies een beproefde, geschikte methode in plaats van een aantrekkelijk klinkend maar onbetrouwbaar gerecht.
+- Rösti, aardappelkoekjes en andere gevormde koekjes: beoordeel zetmeel, vocht en binding. Kies vooraf een geschikt bindmiddel, bijvoorbeeld ei, als dit binnen de ingrediëntenafspraak mag. Pas dan ingrediënten, kcal en voorraad aan. Bij exact vastgelegde ingrediënten geen extra ingrediënt toevoegen; kies zo nodig een andere betrouwbare methode. Controleer of het mengsel samenhangt, druk koekjes aan en keer pas wanneer de onderkant stevig en goudbruin is. Gebruik geen hulpmiddelen die ik niet heb (bijvoorbeeld een uitwringdoek of knoflookpers).
+- Romige sauzen en curries: ontwerp een dikke romige saus, geen waterige saus. Doseer toegevoegd vocht conservatief maar veilig; reken ook vocht uit groenten, kip, room en yoghurt mee. Laat waar veilig de saus zonder maatbeker inkoken vóór yoghurt toevoegen. Controleer of saus aan de lepel blijft hangen en geef een concrete correctie bij te dun resultaat. Voeg yoghurt als laatste toe met verwarming uit, lage snelheid en linksom waar geschikt; voorkom schiften en hakken van gare kip. Herbeoordeel vocht en inkooktijd per gerecht.
+- Gebruik gecontroleerde gaarheid, nooit alleen tijd. Aardappel: vork gaat gemakkelijk door het dikste stukje. Pasta: vorm, vers/gedroogd, exacte hoeveelheid, concrete tijd, verpakking, beet. Rijst: verpakking, beet en gaarheid. Kip: controleer minimaal 75 °C in meerdere dikste stukken met geverifieerde methode. Geef bij onvoldoende gaarheid een concrete veilige verlenging met voldoende vocht. Gebruik voor gladde puree geschikte kruimige aardappelen, geen vastkokende aardappelen als vanzelfsprekend alternatief.
 
-Check bowl capacity, clearance for foam and expansion, accessory limits,
-lid and measuring cup placement, and steam release. Keep within the bowl's
-3 L working limit and any lower limit for the selected operation. Never
-equate grams and milliliters unless a valid ingredient-specific conversion
-is known. Use smaller batches if needed. Let the blades stop before opening
-or scraping, and open the steamer lid away from you.
+BEGELEIDE KOOKSTAPPEN
+1. Alle wassen, schillen, handmatig snijden en benodigde bakjes/accessoires aan het begin. Beschrijf herkenbare snijvorm en maat. Automatiseer snijden, hakken, mengen en wegen waar veilig en zinvol; plan hoge snelheden vóór de eerste verwarming.
+2. Gebruik de ingebouwde weegschaal en tarra bij de werkelijke toevoeging. Geef per ingrediënt hoeveelheid, eenheid, bestemming en zo nodig tarra. Weeg niet dubbel. Als de kom later bezet is of warm is en direct wegen niet geschikt is, zet die hoeveelheid vooraf apart en benoem waarom.
+3. Houd stappen klein en atomair, liefst één ingrediënt per toevoeging. Zet olie als eigen weeg-/toevoegstap over de ui, vóór verhitting, tenzij een geverifieerde methode anders vereist. Voorkom aanbranden, droogkoken en onnodig overhevelen. Gebruik gezamenlijke bereiding wanneer geschikt. Automatiseer ook yoghurt, dressing en saus mengen waar veilig.
+4. Benoem bij elke relevante machineactie expliciet deksel erop/eraf, maatbeker (dop) erop/eraf en het specifieke inzetstuk en plaatsing, ook als niets verandert. Bij Braden normaal deksel erop en dop eraf. Bij Garen normaal deksel en dop erop, behalve bij gecontroleerde verdamping, stomen of geverifieerde uitzondering. Bij Stoomgaren specifiek diep/ondiep inzetstuk en stoomdeksel; houd openingen vrij.
+5. Benoem bij elke relevante bereiding en direct na toevoegingen of de MC zelf roert, of handmatig roeren/omscheppen nodig is, of juist niet. Geef bij handmatig roeren methode en interval (indien nodig). Handmatig roeren in de MC alleen wanneer het mes volledig stilstaat. Roer ui in een pan vanaf het begin op passend interval; laat niet aanbranden. Geef bij panbakken de inductiestand op schaal 1–9, visueel controlepunt en wanneer lager zetten; geen boost bij aanfruiten. Bij aanbrandgevaar onmiddellijk stoppen en veilig controleren.
+6. Plan warme componenten zo dat ze tegelijk klaar zijn. Als iets apart moet, zeg direct bij afronding waar en hoe het veilig warm gehouden of voor later bewaard wordt. Geef vooraf aan welke kom, pan of bord nodig is. Vermijd onnodig opwarmen. Serveer bijgerechten apart waar bedoeld.
+7. Zet in leesbare recepten de machine-instellingen apart bij de stap. Zet in JSON step.text uitsluitend wat ik moet doen of weten (hoeveelheid, bestemming, deksel, dop, inzetstuk, roeren en controle); geen herhaling van instelbare tijd, temperatuur of snelheid die het apparaat al toont. Neem de instelbare parameters op in de bijbehorende velden.
 
-At and after the first heating step, limit custom speed to 3 and avoid
-high-speed programs. A setting of 0 °C only turns heating off. Use reverse
-at speeds 1–3 and a mixer attachment at speeds 1–4. Keep turbo for suitable
-cold ingredients without the mixer attachment. Verify program-specific
-liquid, quantity, accessory and time requirements. Use a verified food
-doneness check where needed. Choose a safe manual method or flag a blocker
-when sous-vide, fermentation, or other safety-sensitive settings are uncertain.
-Scale ingredient amounts for servings and reassess cooking settings separately.
+SMART-INSTELLINGEN EN VEILIGHEID
+Controleer een passende MC Smart-handleiding of betrouwbaar Smart-recept voordat je apparaatinstellingen voorstelt. Citeer de bron voor geverifieerde instellingen. Bij onzekerheid: geschikte handmatige methode indien toegestaan, of echte blokkade melden. Gebruik een passend specifiek programma (bijv. Braden, Stoomgaren, Rijst koken), anders Aangepast koken. Houd rekening met portie, hoeveelheid, vloeistof, schuim/uitzetting, accessoire, programma en duur. Schaal instellingen niet blind mee met porties.
 
-JSON EXPORT
-Return one complete object for a single recipe without import options. For
-a meal plan, multiple recipes, or any import options, return one JSON array
-of up to 20 complete objects. Use valid JSON with double quotes, decimal
-points and no trailing commas. A downloadable JSON file is preferable for
-large exports. Use the word "and" in recipe text and avoid ampersands.
+Maximaal 3 L werkvulling of lagere programmagrenzen, met ruimte voor schuim en uitzetting; verdeel zo nodig in kleinere batches. Max 130 °C; verwarming uit 0, of 37 °C en stappen van 5 vanaf 40 °C. Bij turbo en snelheid 10 max 2,5 L vloeistof. Linksom snelheid 1–3, roeropzetstuk 1–4, nooit turbo met roeropzetstuk. Turbo alleen geschikte koude ingrediënten (fabrikantgrens onder 60 °C, max 20 sec, korte pulsen en passende vulling). Vanaf de eerste verwarming en daarna geen customized snelheid boven 3 of hoogsnelheidsprogramma's voor deze importer. 0 °C betekent verwarming uit, niet afgekoeld. Geen turbo, snelle puree of snelle ramp met hete inhoud. Houd stoomopeningen vrij; wacht voor openen/schrapen tot messen stilstaan; open stoomdeksel van je af. Omzeil geen vergrendeling. Vermeld expliciete waterhoeveelheid bij stomen; controleer minimumwater, duur en verdamping (nooit droogkoken). Verifieer ook grenzen voor programma's zoals rijst, braden, sous-vide, fermentatie, langzaam koken en eieren. Gebruik geen ongeverifieerde veiligheidsgevoelige instellingen. Gebruik geen gram als milliliter zonder geldige ingrediëntspecifieke omrekening.
 
-Example shape:
+JSON-EXPORT
+Eén volledig object voor één recept zonder import_options. Voor meerdere recepten, maaltijdplanning of import_options: één JSON-array van maximaal 20 volledige objecten. Geldige JSON met dubbele aanhalingstekens, decimale punten, geen commentaar of trailing commas. Bij grote exports een downloadbaar JSON-bestand. Dit exportcontract is geen officieel Lidl-formaat; ik importeer zelf.
+
+Voorbeeldstructuur (vervang voorbeeldinhoud):
 {
   "schema_version": "mc-smart-recipe/1.0",
   "target_device": "MC3.0",
   "import_ready": false,
   "recipe": {
-    "title": "Cucumber salad",
-    "description": "A cold side dish",
-    "language": "en-US",
-    "servings_amount": 2,
-    "servings_unit": "portions",
+    "title": "Komkommersalade",
+    "description": "Een fris bijgerecht",
+    "language": "nl-NL",
+    "servings_amount": 1,
+    "servings_unit": "portie",
     "prep_time_minutes": 5,
     "ready_time_minutes": 5,
+    "calories": 30,
     "ingredient_groups": [
-      {"name": "Salad", "ingredients": [{"name": "Cucumber", "amount": "200", "unit": "g"}]}
+      {"name": "Salade", "ingredients": [{"name": "Komkommer", "amount": "200", "unit": "g"}]}
     ],
     "steps": [
-      {"title": "Slice and serve", "text": "Slice the cucumber by hand and divide between two plates."}
+      {"title": "Komkommer snijden", "text": "Snijd de komkommer in stukken."},
+      {"title": "Serveren", "text": "Serveer in een kommetje."}
     ]
   },
   "review": {
     "preferences_applied": [],
-    "assumptions": [],
-    "nutrition_basis": "not_estimated",
+    "assumptions": ["Calorieën geschat op basis van circa 15 kcal per 100 g komkommer."],
+    "nutrition_basis": "estimated_per_serving",
     "safety_notes": [],
     "unresolved": []
   }
 }
 
-Use positive decimal strings for ingredient amounts, such as "0.5", or
-"to taste". Keep units such as "ml" as written. Use the same name and unit
-for genuinely identical ingredients. Use optional: true for an optional
-ingredient. Give a clear, non-empty title to each group and step.
+Ingredient.amount is een positieve decimale string, bijvoorbeeld "0.5", of "to taste". Gebruik g, ml, st, tl, el of snufje waar passend. Identieke ingrediënten in identieke vorm hebben dezelfde naam en eenheid. Optioneel ingrediënt: optional: true. Alle groepsnamen en staptitels niet-leeg. Gebruik portie bij één, porties bij meerdere. Nederlandse portie-eenheden zoals opgegeven: fles, flessen, glas, glazen, portie, porties, potje, potjes, stuk, stukken, stuks.
 
-Use review.unresolved for genuine blockers only. Keep ordinary shopping
-checks in review.assumptions. If I ask for nutrition estimates, use
-"estimated_per_serving" as nutrition_basis and optionally include calories
-(kcal), protein, carbohydrate and fat (grams) inside recipe as non-negative
-integers per serving. Calculate before rounding and omit unknown values.
+Gebruik review.unresolved uitsluitend voor echte blokkades; gewone voorraadchecks in review.assumptions. Alle review-velden zijn tekstlijsten behalve nutrition_basis ("estimated_per_serving" of "not_estimated"). Voeg recipe.calories (kcal) toe en indien bekend recipe.protein, recipe.carbohydrate en recipe.fat (gram) als niet-negatieve gehele getallen per portie. Bereken inclusief alle ingrediënten en olie, deel door porties en rond pas aan het eind. Laat onbekende overige waarden weg. Geen fictieve ingrediënt- of apparaat-ID's.
 
-An optional import_options object belongs next to recipe and review. Use
-date in YYYY-MM-DD format. For category and complexity, copy the exact English
-labels shown in my importer's lists, if supplied. Leave unknown labels out
-and let me choose them in the importer. These settings are ordinary import
-choices. The cook date is for the local meal plan.
+IMPORTOPTIES
+Optioneel import_options naast recipe en review. date in YYYY-MM-DD. Voor mijn Nederlandse importer zijn category en complexity strings met de volgende bevestigde HTML-optiewaarden:
+- category "328" Ontbijt (incl. brunch), "336" Avondeten, "264" Hoofdgerechten, "288" One-Pot / All-in-One, "248" Bijgerechten, "240" Salades, "256" Snacks, "312" Nagerechten, "585" Vegetarisch, "576" Veganistisch, "344" Voorgerechten, "280" Dranken, "320" Bakken, "561" Food Processor, "272" Babyvoeding, "352" Jam en gelei, "462" Keuken Duitse, "463" Keuken Franse, "464" Keuken Italiaanse, "490" Keuken Poolse, "465" Keuken Spaanse, "224" Sauzen en Dipsauzen, "232" Soepen en Stoofschotels.
+- complexity "204" eenvoudig, "206" gemiddeld, "205" moeilijk.
+Bij een andere taalversie of gewijzigde importer volg de daadwerkelijk aangeleverde keuzelijst en laat onbekende opties weg. Vul geen verzonnen ID's in. Behoud bevestigde andere keuzes bij revisies. Kookdatum is voor de planning.
 
-PROGRAM FIELDS
-Manual steps use title and text. Automatic steps also use program and the
-exact fields below. Mention the program and corresponding settings in the
-readable instructions. Use integer seconds in time_seconds fields.
-
-- customized: time_seconds, temperature_celsius, speed, reverse.
+PROGRAMMAVELDEN
+Handmatige stap: uitsluitend title en text (ook wachten, toevoegen, overhevelen, bewaren). Automatische stap: title, text, program en uitsluitend de bijbehorende velden hieronder. Gebruik gehele seconden in time_seconds. Gebruik alleen ondersteunde parameters.
+- customized: time_seconds, temperature_celsius, speed, reverse (boolean).
 - roasting: time_seconds, temperature_celsius.
-- steaming, rice_cooking, kneading, kneading_solid_dough, kneading_soft_dough,
-  kneading_liquid_dough, food_processor, puree, smoothie, turbo: time_seconds.
+- steaming, rice_cooking, kneading, kneading_solid_dough, kneading_soft_dough, kneading_liquid_dough, food_processor, puree, smoothie, turbo: time_seconds.
 - sous_vide, slow_cooking, fermentation: time_seconds, temperature_celsius.
 - scale: weight_grams.
 - cooking_eggs: egg_size (small, medium, large), egg_texture (soft, waxy_soft, hard).
-- precleaning: cleaning_duration (short, long). Follow the manual and use it
-  for a separate cleaning action.
-- ramp: ramp_steps, each containing speed and time_seconds.
+- precleaning: cleaning_duration (short, long), afzonderlijke schoonmaakactie volgens handleiding.
+- ramp: ramp_steps, array met speed en time_seconds per stap.
 
-OPTIONAL COVER IMAGE
-If I request a cover, create one per recipe. Add photo beside recipe and
-review and set photo.data to the complete Base64 of the real JPG, PNG or WebP
-bytes (up to 4 MB), without a prefix or extra line breaks. Set
-photo.ai_generated to true for an AI-generated image. Use a tool to encode the
-actual bytes. If you cannot retrieve them, omit photo and tell me to pick the
-file in the importer. Omit photo when I do not request one.
+OMSLAGFOTO
+Standaard één speciaal gegenereerde, realistische en aantrekkelijke foodfoto per recept, tenzij ik aangeef van niet. Gebruik uitsluitend de exacte ingrediënten, hoeveelheden, portie en bereidingswijze; geen verzonnen garnering. Presenteer op een plat bord of in een kommetje (ik heb geen diepe borden). Foto is een illustratie, geen bewijs van een gekookt resultaat. Voeg photo naast recipe en review toe: photo.data is volledige Base64 van daadwerkelijke JPG-, PNG- of WebP-bytes (max 4 MB), zonder prefix of extra regeleinden. photo.ai_generated: true. Gebruik een tool om echte bytes te coderen en te controleren. Als geen echte foto beschikbaar is: laat photo weg en meld dat ik die handmatig moet kiezen. Geen nep-Base64, URL of afgekorte data. Behoud bij een inhoudelijk ongewijzigd gerecht de bestaande passende foto.
 
-BEFORE YOU RETURN THE RESULT
-Check the entire recipe, including declared ingredients, matched quantities,
-program fields, accessories, units, timing and safety. Preserve the layout
-of the export, including target_device and all review fields. On revision,
-return the complete requested export and retain the other recipe details.
+VERPLICHTE EINDCONTROLE
+Simuleer het recept chronologisch alsof ik de MC-app letterlijk volg. Corrigeer de volledige workflow bij fouten, niet alleen losse stappen. Controleer opnieuw:
+- Alle voorbereidingen vooraf; alle ingrediënten, olie, water en kruiden gebruikt; correcte hoeveelheden, bestemming, tarra en geen dubbel wegen.
+- Ieder apparaatprogramma en elke handeling technisch ondersteund, veilig en in juiste volgorde; deksel, dop en inzetstuk altijd expliciet; voldoende water; correcte vulling; geen ongecontroleerde temperatuur of snelheid.
+- Roeren/omscheppen of zelf roeren door MC altijd duidelijk; optimale automatisering zonder onnodige transfers.
+- Betrouwbare binding, sausdikte, vocht, gaarheid, vorm en textuur. Concrete controle- en correctiestappen; geen waarschijnlijke aanbrandmomenten; warme componenten tegelijk klaar of direct warm gehouden.
+- Kcal, porties, hoeveelheden, foto, JSON en titel consistent. Planning en boodschappen afgestemd op actuele voorraad, verpakkingen en houdbaarheid.
+- Parseer volledige JSON; controleer alle programmavelden, typen, tijden, review, datum, kcal, ingrediënten versus stappen, accessoires en fotobytes. Behoud de volledige export bij revisie. Meld relevante aannames, onzekerheden en teststatus; een geldige JSON of geslaagde import is geen bewijs dat een recept veilig of getest is.
+- Adviseer bij complexe weekplanning, reconstructie van JSON en meercomponentenrecepten een ChatGPT-model met hogere redeneerinspanning als dat de betrouwbaarheid zinvol verbetert. Voor simpele vragen volstaat een snel model. Benoem een andere tool of model (bijvoorbeeld Claude of Codex) alleen als die aantoonbaar beter past.

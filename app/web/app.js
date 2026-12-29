@@ -346,11 +346,16 @@ function unitMatches(unit, hint) {
   return names.includes(source);
 }
 
-function weekSelect(label, entries, hint) {
+function weekSelect(label, entries, hint, allowId = false) {
   const field = text('label', label);
   const select = document.createElement('select');
   option(select, t('chooseOption'), '');
-  const matches = entries.filter(entry => entry.names.some(name => name != null && normalize(name) === normalize(hint)));
+  const wanted = normalize(hint);
+  const idMatches = allowId && /^\d+$/.test(wanted)
+    ? entries.filter(entry => String(entry.value) === wanted)
+    : [];
+  const matches = idMatches.length ? idMatches : entries.filter(entry =>
+    entry.names.some(name => name != null && normalize(name) === wanted));
   entries.forEach(entry => option(select, entry.names[0], entry.value, matches.length === 1 && entry === matches[0]));
   field.append(select);
   return [field, select];
@@ -389,11 +394,19 @@ function renderWeek() {
     item.append(details);
     const fields = {date, row, units: new Map()};
     weekInputs.set(row.index, fields);
-    const opts = state.options;
+    const opts = week.catalogs?.[recipe.language];
     if (row.parsed.blocking.length) {
       item.append(text('p', t('resolvePoints',{points:row.parsed.blocking.join('\n')}), 'error'));
     }
-    else if (opts) {
+    else if (week.catalog_errors?.[recipe.language]) {
+      item.append(text('p', week.catalog_errors[recipe.language], 'error'));
+    }
+    else if (!opts) {
+      item.append(text('p', uiLanguage === 'nl'
+        ? 'Controleer de verbinding en bekijk het weekmenu opnieuw om de receptopties te laden.'
+        : 'Check the connection and preview the meal plan again to load the recipe options.', 'small'));
+    }
+    else {
       if (previous?.photoControls) {
         fields.photoControls = previous.photoControls;
         fields.photo = previous.photo;
@@ -431,7 +444,7 @@ function renderWeek() {
         ['complexity',t('difficulty'),complexityEntries,row.suggestions?.complexity],
         ['serving',t('servingUnit'),servingEntries,recipe.servings_unit]
       ]) {
-        const [labelElement, select] = weekSelect(label, entries, hint);
+        const [labelElement, select] = weekSelect(label, entries, hint, key === 'category' || key === 'complexity');
         fields[key] = select;
         item.append(labelElement);
       }

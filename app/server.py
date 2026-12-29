@@ -25,9 +25,21 @@ def preview_recipe(parsed):
     }
 
 
-def preview_week(rows):
+def preview_week(rows, app):
+    async def load_catalogs():
+        catalogs, errors = {}, {}
+        languages = {row['parsed']['document']['recipe']['language'] for row in rows if 'parsed' in row}
+        for language in sorted(languages):
+            try:
+                catalogs[language] = await app.backend.options(language)
+            except Exception as exc:
+                errors[language] = explain(exc)
+        return catalogs, errors
+
+    catalogs, errors = asyncio.run(load_catalogs()) if app.options else ({}, {})
     return {'rows': [row | {'parsed': preview_recipe(row['parsed'])} if 'parsed' in row else row
-                     for row in rows], 'shopping': shopping_list(rows)}
+                     for row in rows], 'shopping': shopping_list(rows),
+            'catalogs': catalogs, 'catalog_errors': errors}
 
 
 class App:
@@ -217,7 +229,7 @@ def make_handler(app):
             elif self.path == '/api/week-preview':
                 keys(data, ['json'], ['json'], 'Request')
                 rows = parse_batch(data['json'])
-                self.send(200, preview_week(rows))
+                self.send(200, preview_week(rows, app))
             elif self.path == '/api/week-import':
                 keys(data, ['json', 'choices', 'photos'], ['json', 'choices'], 'Request')
                 rows = parse_batch(data['json'])
@@ -246,7 +258,7 @@ def make_handler(app):
                 raw = data['json']
                 if isinstance(raw, str) and re.match(r'^\s*\ufeff?\s*(?:```(?:json)?[ \t]*\r?\n\s*)?\[', raw, re.I):
                     rows = parse_batch(raw)
-                    self.send(200, preview_week(rows))
+                    self.send(200, preview_week(rows, app))
                     return
                 parsed = parse(data['json'])
                 result = preview_recipe(parsed)
